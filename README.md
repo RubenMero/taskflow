@@ -57,3 +57,42 @@ DELETE /tasks/:id eliminar tarea
 
 La API concreta se elegirá después. Estas rutas son requisitos, no
 direcciones de un servidor ya conectado.
+
+## Sesión 13 – Guardar preferencias pequeñas
+
+Se implementó una pantalla de configuración que permite guardar
+y recuperar el nombre del usuario mediante SharedPreferencesAsync.
+
+### Preferencias locales
+
+- Clave de almacenamiento: user_name.
+- Nombre predeterminado: Estudiante.
+- Lectura y escritura asíncrona mediante async/await.
+- Acceso a configuración mediante la ruta /settings.
+- Recuperación del nombre después de reiniciar la aplicación.
+
+El nombre se guarda como una preferencia local y no como una
+sesión autenticada. No se almacenan contraseñas ni tokens.
+
+### Comprobación de persistencia
+
+1. Se abrió la pantalla de configuración.
+2. Se ingresó y guardó un nombre personalizado.
+3. Se cerró completamente la aplicación.
+4. Se volvió a ejecutar TaskFlow.
+5. Se comprobó que el nombre permanecía guardado.
+
+### Pruebas en Google Chrome
+
+Durante las pruebas se detectó que el cambio de puerto impedía
+recuperar el nombre guardado. Se solucionó utilizando un puerto
+fijo con el siguiente comando:
+
+```shell
+flutter run -d chrome --web-port=8080
+```
+
+### Resultado
+
+TaskFlow recuerda el nombre del usuario después de cerrar
+y volver a abrir la aplicación.
