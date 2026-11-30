@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import 'tasks_view_model.dart';
 
 class TaskDraft {
   final String title;
@@ -62,7 +65,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     return '$day/$month/${date.year}';
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
+    final viewModel = context.read<TasksViewModel>();
+
+    if (viewModel.isSaving || viewModel.isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     final draft = TaskDraft(
@@ -72,11 +78,31 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       dueDate: _selectedDate,
     );
 
-    context.pop(draft);
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+
+      if (!mounted) return;
+
+      context.pop(draft);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo crear la tarea. Inténtalo nuevamente.'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Crear nueva tarea')),
       body: Form(
@@ -159,9 +185,15 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _submitForm,
-              icon: const Icon(Icons.save),
-              label: const Text('Guardar tarea'),
+              onPressed: isSaving ? null : _submitForm,
+              icon: isSaving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save),
+              label: Text(isSaving ? 'Guardando...' : 'Guardar tarea'),
             ),
           ],
         ),

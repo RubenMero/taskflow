@@ -18,7 +18,7 @@ class TaskListScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
-            onPressed: viewModel.isLoading
+            onPressed: viewModel.isLoading || viewModel.isSaving
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
@@ -27,26 +27,17 @@ class TaskListScreen extends StatelessWidget {
       ),
       body: _buildBody(context, viewModel),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
+        onPressed: viewModel.isSaving || viewModel.isLoading
+            ? null
+            : () async {
+                final draft = await context.push<TaskDraft>('/new');
 
-          try {
-            await context.read<TasksViewModel>().createTask(
-              draft.title,
-              draft.description,
-              draft.priority,
-            );
-            if (context.mounted)
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Tarea creada')));
-          } catch (_) {
-            if (context.mounted)
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No se pudo crear la tarea')),
-              );
-          }
-        },
+                if (!context.mounted || draft == null) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Tarea creada correctamente')),
+                );
+              },
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
@@ -60,16 +51,32 @@ class TaskListScreen extends StatelessWidget {
 
     if (viewModel.errorMessage != null) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(viewModel.errorMessage!),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => context.read<TasksViewModel>().loadTasks(),
-              child: const Text('Reintentar'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                viewModel.errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: viewModel.isSaving
+                    ? null
+                    : () => context.read<TasksViewModel>().loadTasks(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -82,7 +89,9 @@ class TaskListScreen extends StatelessWidget {
             const Text('Todavía no hay tareas para mostrar.'),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: () => context.read<TasksViewModel>().loadTasks(),
+              onPressed: viewModel.isSaving
+                  ? null
+                  : () => context.read<TasksViewModel>().loadTasks(),
               child: const Text('Actualizar'),
             ),
           ],
@@ -109,7 +118,9 @@ class TaskListScreen extends StatelessWidget {
               title: Text(task.title),
               subtitle: Text('Prioridad: ${task.priority}'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/task/${task.id}'),
+              onTap: viewModel.isSaving
+                  ? null
+                  : () => context.push('/task/${task.id}'),
             ),
           );
         },
