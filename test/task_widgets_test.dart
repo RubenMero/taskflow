@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -17,9 +16,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskFormScreen(),
-        ),
+        child: const MaterialApp(home: TaskFormScreen()),
       ),
     );
 
@@ -28,9 +25,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
-        'Por favor, escribe un título para identificar tu tarea.',
-      ),
+      find.text('Por favor, escribe un título para identificar tu tarea.'),
       findsOneWidget,
     );
   });
@@ -44,15 +39,10 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<TasksViewModel>.value(
         value: model,
-        child: const MaterialApp(
-          home: TaskListScreen(),
-        ),
+        child: const MaterialApp(home: TaskListScreen()),
       ),
     );
 
-    expect(
-      find.text('Todavía no hay tareas para mostrar.'),
-      findsOneWidget,
-    );
+    expect(find.text('Todavía no hay tareas para mostrar.'), findsOneWidget);
   });
 }
